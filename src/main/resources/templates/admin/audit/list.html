@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Audit Trail & Security Logs</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 text-navy mb-1 fw-bold">
+                <i class="bi bi-journal-text me-2"></i>Audit Trail & Tamper-Evident Security Logs
+            </h2>
+            <p class="text-muted small mb-0">Immutable, cryptographically hashed event records of all system activities</p>
+        </div>
+        <div>
+            <span class="badge bg-success-subtle text-success p-2">
+                <i class="bi bi-shield-check me-1"></i>Cryptographic Verification Active (SHA-256)
+            </span>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/audit-logs}" method="get" class="row g-2">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Action</label>
+                    <select name="action" class="form-select form-select-sm">
+                        <option value="">All Actions</option>
+                        <option th:each="act : ${actions}" th:value="${act}" th:text="${act}" th:selected="${selectedAction == act}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Entity Type</label>
+                    <select name="entityType" class="form-select form-select-sm">
+                        <option value="">All Entities</option>
+                        <option th:each="ent : ${entityTypes}" th:value="${ent}" th:text="${ent}" th:selected="${selectedEntityType == ent}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Username</label>
+                    <input type="text" name="username" class="form-control form-control-sm"
+                           placeholder="Filter by username" th:value="${selectedUsername}">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">From Date</label>
+                    <input type="date" name="startDate" class="form-control form-control-sm" th:value="${startDate}">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">To Date</label>
+                    <input type="date" name="endDate" class="form-control form-control-sm" th:value="${endDate}">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                    <a th:href="@{/admin/audit-logs}" class="btn btn-outline-secondary btn-sm" title="Clear Filters">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-navy fw-semibold">
+                <i class="bi bi-clock-history me-2 text-primary"></i>System Event Audit Trail
+            </h5>
+            <small class="text-muted" th:text="${logs.totalElements + ' Audit Entries'}">0 Entries</small>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 font-monospace-table">
+                    <thead class="table-light small">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Entity</th>
+                        <th>IP Address</th>
+                        <th>Description</th>
+                        <th>Integrity Hash</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${logs.content}">
+                        <td class="small text-muted font-monospace" th:text="${#temporals.format(log.createdAt, 'dd-MMM-yyyy HH:mm:ss')}">Timestamp</td>
+                        <td>
+                            <div class="fw-semibold text-navy" th:text="${log.username}">username</div>
+                            <span class="badge bg-secondary-subtle text-secondary small" th:text="${log.userRole}">Role</span>
+                        </td>
+                        <td>
+                            <span th:if="${log.action.contains('APPROVED') or log.action.contains('CREATED') or log.action.contains('SUCCESS')}"
+                                  class="badge bg-success-subtle text-success" th:text="${log.action}">ACTION</span>
+                            <span th:if="${log.action.contains('REJECTED') or log.action.contains('DELETED') or log.action.contains('FAILED') or log.action.contains('DEACTIVATED')}"
+                                  class="badge bg-danger-subtle text-danger" th:text="${log.action}">ACTION</span>
+                            <span th:if="${!log.action.contains('APPROVED') and !log.action.contains('CREATED') and !log.action.contains('SUCCESS') and !log.action.contains('REJECTED') and !log.action.contains('DELETED') and !log.action.contains('FAILED') and !log.action.contains('DEACTIVATED')}"
+                                  class="badge bg-primary-subtle text-primary" th:text="${log.action}">ACTION</span>
+                        </td>
+                        <td class="small">
+                            <span class="badge bg-light text-dark border" th:text="${log.entityType}">Entity</span>
+                            <div class="font-monospace text-muted mt-1" th:text="${log.entityId != null ? log.entityId : '—'}">ID</div>
+                        </td>
+                        <td class="small text-muted font-monospace" th:text="${log.ipAddress != null ? log.ipAddress : '127.0.0.1'}">IP</td>
+                        <td class="small text-truncate" style="max-width: 250px;" th:title="${log.description}" th:text="${log.description}">Description</td>
+                        <td>
+                            <span th:if="${log.eventHash != null}" class="badge bg-dark-subtle text-dark font-monospace"
+                                  th:title="${'SHA-256: ' + log.eventHash}"
+                                  th:text="${#strings.substring(log.eventHash, 0, 10) + '...'}">
+                                hash...
+                            </span>
+                            <span th:if="${log.eventHash == null}" class="text-muted">—</span>
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    data-bs-toggle="modal" th:data-bs-target="'#auditModal-' + ${log.id}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                            <!-- Modal: Audit Event Details & Diff -->
+                            <div class="modal fade text-start" th:id="'auditModal-' + ${log.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title text-navy">
+                                                <i class="bi bi-shield-check text-primary me-2"></i>Audit Log Record #<span th:text="${log.id}">1</span>
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row g-3 mb-3 small">
+                                                <div class="col-md-6">
+                                                    <strong>Timestamp:</strong>
+                                                    <span th:text="${#temporals.format(log.createdAt, 'dd-MMMM-yyyy HH:mm:ss')}"></span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>IP Address:</strong>
+                                                    <span class="font-monospace" th:text="${log.ipAddress != null ? log.ipAddress : '127.0.0.1'}"></span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Operating User:</strong>
+                                                    <span th:text="${log.username + ' (' + log.userRole + ')'}"></span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Target Entity:</strong>
+                                                    <span th:text="${log.entityType + ' [ID: ' + (log.entityId != null ? log.entityId : 'N/A') + ']'}"></span>
+                                                </div>
+                                                <div class="col-12">
+                                                    <strong>Action Description:</strong>
+                                                    <div class="p-2 bg-light rounded mt-1" th:text="${log.description}"></div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <strong>SHA-256 Tamper-Evident Event Hash:</strong>
+                                                    <div class="p-2 bg-dark text-success rounded font-monospace small text-break mt-1" th:text="${log.eventHash}"></div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Previous vs New Value Diff -->
+                                            <div th:if="${log.previousValue != null or log.newValue != null}">
+                                                <h6 class="fw-bold text-navy mb-2">State Transition Diff:</h6>
+                                                <div class="row g-2">
+                                                    <div class="col-md-6" th:if="${log.previousValue != null}">
+                                                        <div class="card bg-light border-0">
+                                                            <div class="card-header bg-danger-subtle text-danger py-1 small fw-semibold">
+                                                                Previous State
+                                                            </div>
+                                                            <div class="card-body p-2 font-monospace small text-break" th:text="${log.previousValue}"></div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6" th:if="${log.newValue != null}">
+                                                        <div class="card bg-light border-0">
+                                                            <div class="card-header bg-success-subtle text-success py-1 small fw-semibold">
+                                                                New State
+                                                            </div>
+                                                            <div class="card-body p-2 font-monospace small text-break" th:text="${log.newValue}"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(logs.content)}">
+                        <td colspan="8" class="text-center text-muted py-4">No audit logs match the specified search parameters.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${logs.totalPages > 1}" class="card-footer bg-white py-3">
+                <nav>
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        <li class="page-item" th:classappend="${logs.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/audit-logs(page=${logs.number - 1},action=${selectedAction},entityType=${selectedEntityType},username=${selectedUsername},startDate=${startDate},endDate=${endDate})}">&laquo;</a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, (logs.totalPages > 0 ? logs.totalPages - 1 : 0))}"
+                            th:classappend="${logs.number == i} ? 'active'">
+                            <a class="page-link" th:href="@{/admin/audit-logs(page=${i},action=${selectedAction},entityType=${selectedEntityType},username=${selectedUsername},startDate=${startDate},endDate=${endDate})}" th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${logs.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/audit-logs(page=${logs.number + 1},action=${selectedAction},entityType=${selectedEntityType},username=${selectedUsername},startDate=${startDate},endDate=${endDate})}">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Reports & Analytics</title>
+    <style>
+        @media print {
+            #sidebar-wrapper, .navbar, .report-filter-card, .btn-toolbar, .sidebar, footer {
+                display: none !important;
+            }
+            #page-content-wrapper {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .print-header {
+                display: block !important;
+            }
+        }
+        .print-header {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <!-- Print-only official header -->
+    <div class="print-header text-center mb-4 pb-2 border-bottom">
+        <h3 class="fw-bold text-navy mb-0">SECURE LAND RECORD MANAGEMENT SYSTEM (SLRMS)</h3>
+        <p class="text-muted small mb-0">Official Cadastral Registry Report — Electronically Verified</p>
+    </div>
+
+    <!-- Page Header (Screen) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 text-navy mb-1 fw-bold">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i>Reports & Analytics
+            </h2>
+            <p class="text-muted small mb-0">Generate, filter, print, and export regulatory cadastral reports</p>
+        </div>
+        <div class="btn-toolbar gap-2">
+            <!-- Export CSV -->
+            <a th:href="@{/reports/export/csv(reportType=${filter.reportType},startDate=${filter.startDate},endDate=${filter.endDate},district=${filter.district},landType=${filter.landType},status=${filter.status})}"
+               class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+            </a>
+            <!-- Export PDF -->
+            <a th:href="@{/reports/export/pdf(reportType=${filter.reportType},startDate=${filter.startDate},endDate=${filter.endDate},district=${filter.district},landType=${filter.landType},status=${filter.status})}"
+               class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+            </a>
+            <!-- Print -->
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-printer me-1"></i>Print
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card border-0 shadow-sm mb-4 report-filter-card">
+        <div class="card-body">
+            <form th:action="@{/reports}" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Report Type</label>
+                    <select name="reportType" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="LAND_REGISTRATIONS" th:selected="${filter.reportType == 'LAND_REGISTRATIONS'}">Land Registrations Report</option>
+                        <option value="TRANSFERS" th:selected="${filter.reportType == 'TRANSFERS'}">Ownership Transfers Report</option>
+                        <option value="OFFICER_ACTIVITY" th:selected="${filter.reportType == 'OFFICER_ACTIVITY'}">Officer Activity Report</option>
+                        <option value="DISTRICT_DISTRIBUTION" th:selected="${filter.reportType == 'DISTRICT_DISTRIBUTION'}">District Distribution Report</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2" th:if="${filter.reportType != 'DISTRICT_DISTRIBUTION'}">
+                    <label class="form-label small fw-semibold">Start Date</label>
+                    <input type="date" name="startDate" class="form-control form-control-sm" th:value="${filter.startDate}">
+                </div>
+
+                <div class="col-md-2" th:if="${filter.reportType != 'DISTRICT_DISTRIBUTION'}">
+                    <label class="form-label small fw-semibold">End Date</label>
+                    <input type="date" name="endDate" class="form-control form-control-sm" th:value="${filter.endDate}">
+                </div>
+
+                <div class="col-md-2" th:if="${filter.reportType == 'LAND_REGISTRATIONS'}">
+                    <label class="form-label small fw-semibold">District</label>
+                    <select name="district" class="form-select form-select-sm">
+                        <option value="">All Districts</option>
+                        <option th:each="d : ${districts}" th:value="${d}" th:text="${d}" th:selected="${filter.district == d}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-2" th:if="${filter.reportType == 'LAND_REGISTRATIONS'}">
+                    <label class="form-label small fw-semibold">Land Type</label>
+                    <select name="landType" class="form-select form-select-sm">
+                        <option value="">All Types</option>
+                        <option th:each="type : ${landTypes}" th:value="${type}" th:text="${type.displayName}" th:selected="${filter.landType == type}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-2" th:if="${filter.reportType == 'TRANSFERS'}">
+                    <label class="form-label small fw-semibold">Transfer Status</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING" th:selected="${filter.status == 'PENDING'}">PENDING</option>
+                        <option value="APPROVED" th:selected="${filter.status == 'APPROVED'}">APPROVED</option>
+                        <option value="REJECTED" th:selected="${filter.status == 'REJECTED'}">REJECTED</option>
+                    </select>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-end gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                    <a th:href="@{/reports(reportType=${filter.reportType})}" class="btn btn-outline-secondary btn-sm" title="Clear">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Report Table Display -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-navy fw-semibold">
+                <span th:if="${filter.reportType == 'LAND_REGISTRATIONS'}"><i class="bi bi-map me-2 text-primary"></i>Land Registrations Report</span>
+                <span th:if="${filter.reportType == 'TRANSFERS'}"><i class="bi bi-arrow-left-right me-2 text-warning"></i>Ownership Transfers Report</span>
+                <span th:if="${filter.reportType == 'OFFICER_ACTIVITY'}"><i class="bi bi-shield-lock me-2 text-info"></i>Officer Activity & Audit Report</span>
+                <span th:if="${filter.reportType == 'DISTRICT_DISTRIBUTION'}"><i class="bi bi-bar-chart-fill me-2 text-success"></i>District Distribution Summary</span>
+            </h5>
+            <small class="text-muted">
+                <span th:if="${landRecords != null}" th:text="${#lists.size(landRecords) + ' Records'}"></span>
+                <span th:if="${transfers != null}" th:text="${#lists.size(transfers) + ' Requests'}"></span>
+                <span th:if="${activityLogs != null}" th:text="${#lists.size(activityLogs) + ' Audit Events'}"></span>
+                <span th:if="${districtStats != null}" th:text="${#lists.size(districtStats) + ' Districts'}"></span>
+            </small>
+        </div>
+
+        <div class="card-body p-0">
+
+            <!-- 1. LAND REGISTRATIONS TABLE -->
+            <div th:if="${landRecords != null}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                    <tr>
+                        <th>Land ID</th>
+                        <th>Survey No</th>
+                        <th>District</th>
+                        <th>Mandal</th>
+                        <th>Village</th>
+                        <th>Type</th>
+                        <th>Area</th>
+                        <th>Current Owner</th>
+                        <th>Status</th>
+                        <th>Reg. Date</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="lr : ${landRecords}">
+                        <td>
+                            <a th:href="@{/land/view/{id}(id=${lr.landId})}" class="badge bg-dark-subtle text-dark font-monospace text-decoration-none" th:text="${lr.landId}">LR-101</a>
+                        </td>
+                        <td th:text="${lr.surveyNumber}">101/A</td>
+                        <td th:text="${lr.district}">District</td>
+                        <td th:text="${lr.mandal}">Mandal</td>
+                        <td th:text="${lr.village}">Village</td>
+                        <td><span class="badge bg-info-subtle text-info" th:text="${lr.landType.displayName}">Type</span></td>
+                        <td th:text="${lr.totalArea + ' ' + lr.areaUnit}">10 Acres</td>
+                        <td th:text="${lr.currentOwner != null ? lr.currentOwner.fullName : 'N/A'}">Owner Name</td>
+                        <td>
+                            <span th:if="${lr.status.name() == 'ACTIVE'}" class="badge bg-success">ACTIVE</span>
+                            <span th:if="${lr.status.name() == 'DEACTIVATED'}" class="badge bg-danger">DEACTIVATED</span>
+                            <span th:if="${lr.status.name() == 'UNDER_DISPUTE'}" class="badge bg-warning text-dark">DISPUTED</span>
+                        </td>
+                        <td class="small text-muted" th:text="${#temporals.format(lr.registrationDate, 'dd-MMM-yyyy')}">Date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(landRecords)}">
+                        <td colspan="10" class="text-center text-muted py-4">No land records match the selected filter criteria.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 2. TRANSFERS TABLE -->
+            <div th:if="${transfers != null}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                    <tr>
+                        <th>Request Number</th>
+                        <th>Land ID</th>
+                        <th>Current Owner</th>
+                        <th>Proposed New Owner</th>
+                        <th>Submitted By</th>
+                        <th>Status</th>
+                        <th>Request Date</th>
+                        <th>Reviewed By</th>
+                        <th>Review Date</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="tr : ${transfers}">
+                        <td>
+                            <a th:href="@{/transfers/review/{id}(id=${tr.id})}" class="badge bg-primary-subtle text-primary font-monospace text-decoration-none" th:text="${tr.requestNumber}">TR-101</a>
+                        </td>
+                        <td>
+                            <a th:href="@{/land/view/{id}(id=${tr.landRecord.landId})}" class="fw-semibold text-navy text-decoration-none" th:text="${tr.landRecord.landId}">LR-101</a>
+                        </td>
+                        <td th:text="${tr.currentOwner != null ? tr.currentOwner.fullName : 'N/A'}">Current</td>
+                        <td class="fw-semibold text-primary" th:text="${tr.newOwner != null ? tr.newOwner.fullName : 'N/A'}">New</td>
+                        <td th:text="${tr.requestedBy != null ? tr.requestedBy.fullName : 'N/A'}">Officer</td>
+                        <td>
+                            <span th:if="${tr.status.name() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                            <span th:if="${tr.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                            <span th:if="${tr.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                        </td>
+                        <td class="small text-muted" th:text="${#temporals.format(tr.requestDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td th:text="${tr.reviewedBy != null ? tr.reviewedBy.fullName : '—'}">—</td>
+                        <td class="small text-muted" th:text="${tr.reviewDate != null ? #temporals.format(tr.reviewDate, 'dd-MMM-yyyy HH:mm') : '—'}">—</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(transfers)}">
+                        <td colspan="9" class="text-center text-muted py-4">No transfer requests match the selected filter criteria.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 3. OFFICER ACTIVITY TABLE -->
+            <div th:if="${activityLogs != null}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                        <th>Entity</th>
+                        <th>Entity ID</th>
+                        <th>IP Address</th>
+                        <th>Description</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${activityLogs}">
+                        <td class="small text-muted font-monospace" th:text="${#temporals.format(log.createdAt, 'dd-MMM-yyyy HH:mm:ss')}">Time</td>
+                        <td class="fw-semibold text-navy" th:text="${log.username}">User</td>
+                        <td><span class="badge bg-secondary-subtle text-secondary" th:text="${log.userRole}">Role</span></td>
+                        <td><span class="badge bg-dark" th:text="${log.action}">Action</span></td>
+                        <td th:text="${log.entityType}">Entity</td>
+                        <td class="font-monospace small" th:text="${log.entityId}">ID</td>
+                        <td class="small text-muted font-monospace" th:text="${log.ipAddress}">IP</td>
+                        <td class="small" th:text="${log.description}">Description</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(activityLogs)}">
+                        <td colspan="8" class="text-center text-muted py-4">No audit events match the selected filter criteria.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 4. DISTRICT DISTRIBUTION TABLE -->
+            <div th:if="${districtStats != null}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                    <tr>
+                        <th>#</th>
+                        <th>District Name</th>
+                        <th>Total Registered Land Parcels</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row, iter : ${districtStats}">
+                        <td th:text="${iter.count}">1</td>
+                        <td class="fw-semibold text-navy" th:text="${row[0]}">Hyderabad</td>
+                        <td>
+                            <span class="badge bg-primary fs-6" th:text="${row[1]}">0</span> Parcels
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(districtStats)}">
+                        <td colspan="3" class="text-center text-muted py-4">No district data available.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

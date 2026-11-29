@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Approvals Dashboard</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 text-navy mb-1 fw-bold">
+                <i class="bi bi-shield-check me-2"></i>Approving Authority Dashboard
+            </h2>
+            <p class="text-muted small mb-0">Legal Ownership Transfer Review & Authentication Queue</p>
+        </div>
+        <div>
+            <a th:href="@{/approvals/pending}" class="btn btn-warning btn-sm text-dark fw-semibold">
+                <i class="bi bi-hourglass-split me-1"></i>View Pending Queue (<span th:text="${stats.pendingRequestsCount}">0</span>)
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 border-start border-warning border-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold">Awaiting Decision</div>
+                        <h3 class="fw-bold text-warning mb-0" th:text="${stats.pendingRequestsCount}">0</h3>
+                    </div>
+                    <div class="bg-warning-subtle text-warning p-2 rounded">
+                        <i class="bi bi-hourglass-split fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">Requires mandatory review</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 border-start border-success border-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold">Approved Transfers</div>
+                        <h3 class="fw-bold text-success mb-0" th:text="${stats.approvedRequestsCount}">0</h3>
+                    </div>
+                    <div class="bg-success-subtle text-success p-2 rounded">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">Title legally transferred</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 border-start border-danger border-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold">Rejected Transfers</div>
+                        <h3 class="fw-bold text-danger mb-0" th:text="${stats.rejectedRequestsCount}">0</h3>
+                    </div>
+                    <div class="bg-danger-subtle text-danger p-2 rounded">
+                        <i class="bi bi-x-circle-fill fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">Title preserved unchanged</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 border-start border-info border-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-semibold">Total Processed</div>
+                        <h3 class="fw-bold text-navy mb-0" th:text="${stats.totalRequestsCount}">0</h3>
+                    </div>
+                    <div class="bg-info-subtle text-info p-2 rounded">
+                        <i class="bi bi-folder-check fs-4"></i>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">All historical submissions</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Queue Table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-navy fw-semibold">
+                <i class="bi bi-list-task me-2 text-warning"></i>Transfers Requiring Your Review
+            </h5>
+            <span class="badge bg-warning text-dark" th:text="${stats.pendingRequestsCount + ' Pending'}">0 Pending</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                    <tr>
+                        <th>Request Number</th>
+                        <th>Land ID</th>
+                        <th>Current Owner</th>
+                        <th>Proposed New Owner</th>
+                        <th>Submitted By</th>
+                        <th>Submission Date</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="tr : ${stats.pendingRequests}">
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary font-monospace" th:text="${tr.requestNumber}">TR-2026-00001</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/land/view/{id}(id=${tr.landRecord.landId})}" class="fw-semibold text-navy text-decoration-none" th:text="${tr.landRecord.landId}">LR-2026-00001</a>
+                        </td>
+                        <td th:text="${tr.currentOwner != null ? tr.currentOwner.fullName : 'N/A'}">Current Owner</td>
+                        <td class="fw-semibold text-primary" th:text="${tr.newOwner != null ? tr.newOwner.fullName : 'N/A'}">New Owner</td>
+                        <td>
+                            <span th:text="${tr.requestedBy != null ? tr.requestedBy.fullName : 'N/A'}">Officer Name</span>
+                        </td>
+                        <td class="small text-muted" th:text="${#temporals.format(tr.requestDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td class="text-end">
+                            <a th:href="@{/transfers/review/{id}(id=${tr.id})}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye-fill me-1"></i>Review & Decide
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(stats.pendingRequests)}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-check-circle text-success fs-3 d-block mb-2"></i>
+                            No pending transfer requests! Your approval queue is completely clear.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

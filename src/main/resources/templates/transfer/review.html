@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="'Review Transfer - ' + ${transfer.requestNumber}">Review Transfer</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="mb-0 fw-bold text-primary" th:text="${transfer.requestNumber}">TR-2026-00001</h2>
+                <span class="badge badge-status"
+                      th:classappend="${transfer.status.name() == 'APPROVED' ? 'badge-approved' : (transfer.status.name() == 'REJECTED' ? 'badge-rejected' : 'badge-pending')}"
+                      th:text="${transfer.status.displayName}">Pending</span>
+            </div>
+            <p class="text-muted small mb-0">
+                Submitted on <span th:text="${#temporals.format(transfer.requestDate, 'dd-MMMM-yyyy HH:mm')}">Date</span>
+                by officer <strong th:text="${transfer.requestedBy != null ? transfer.requestedBy.fullName : 'Officer'}">Officer Name</strong>
+            </p>
+        </div>
+        <div>
+            <a th:href="@{/transfers}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>All Requests
+            </a>
+            <a th:href="@{/land/view/{id}(id=${transfer.landRecord.landId})}" class="btn btn-outline-primary ms-1">
+                <i class="bi bi-map me-1"></i>View Land Parcel
+            </a>
+        </div>
+    </div>
+
+    <!-- Self-Approval Prevention Alert Banner -->
+    <div class="alert alert-warning d-flex align-items-center p-3 shadow-sm mb-4" th:if="${isCreator && (transfer.status.name() == 'PENDING' || transfer.status.name() == 'UNDER_REVIEW')}">
+        <i class="bi bi-shield-exclamation fs-3 me-3 text-warning"></i>
+        <div>
+            <h6 class="alert-heading mb-1 fw-bold">Self-Approval Restriction Notice</h6>
+            <span class="small">
+                You submitted this transfer request. System integrity and anti-corruption regulations strictly prohibit an officer from approving or reviewing their own submitted transfer requests.
+                This application must be reviewed and decided by another authorized <strong>Approving Officer</strong>.
+            </span>
+        </div>
+    </div>
+
+    <!-- Side-by-Side Ownership Comparison Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Current Title Owner -->
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0 border-top border-3 border-secondary">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-semibold text-secondary">
+                        <i class="bi bi-person-x-fill text-danger me-2"></i>Current Title Owner (Transferor)
+                    </h5>
+                    <span class="badge bg-secondary-subtle text-secondary">Existing Holder</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="detail-label">Legal Name</div>
+                            <div class="detail-value fw-bold fs-5 text-dark" th:text="${transfer.currentOwner.fullName}">Aarav Patel</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">Guardian / Parent</div>
+                            <div class="detail-value" th:text="${transfer.currentOwner.guardianName}">Mahesh Patel</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">Contact Phone</div>
+                            <div class="detail-value" th:text="${transfer.currentOwner.contactNumber}">+91 98450 12345</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">Email Address</div>
+                            <div class="detail-value" th:text="${transfer.currentOwner.email ?: 'Not provided'}">email@test.com</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">ID Document</div>
+                            <div class="detail-value">
+                                <span class="badge bg-light text-dark border" th:text="${transfer.currentOwner.idType.displayName}">Aadhaar</span>
+                                <code th:text="${transfer.currentOwner.idNumberMasked}">XXXXXXXX4582</code>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="detail-label">Residential Address</div>
+                            <div class="detail-value text-muted small" th:text="${transfer.currentOwner.address}">Address</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proposed New Owner -->
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0 border-top border-3 border-primary">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-semibold text-primary">
+                        <i class="bi bi-person-check-fill text-success me-2"></i>Proposed New Owner (Transferee)
+                    </h5>
+                    <span class="badge bg-primary-subtle text-primary">Proposed Transferee</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="detail-label">Legal Name</div>
+                            <div class="detail-value fw-bold fs-5 text-primary" th:text="${transfer.newOwner.fullName}">Ramesh Rao</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">Guardian / Parent</div>
+                            <div class="detail-value" th:text="${transfer.newOwner.guardianName}">Sita Ram</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">Contact Phone</div>
+                            <div class="detail-value" th:text="${transfer.newOwner.contactNumber}">+91 91234 56789</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">Email Address</div>
+                            <div class="detail-value" th:text="${transfer.newOwner.email ?: 'Not provided'}">email@test.com</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="detail-label">ID Document</div>
+                            <div class="detail-value">
+                                <span class="badge bg-light text-dark border" th:text="${transfer.newOwner.idType.displayName}">PAN</span>
+                                <code th:text="${transfer.newOwner.idNumberMasked}">XXXXX1234F</code>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="detail-label">Residential Address</div>
+                            <div class="detail-value text-muted small" th:text="${transfer.newOwner.address}">Address</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cadastral Details & Transfer Justification -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 fw-semibold text-secondary">
+                        <i class="bi bi-geo-alt-fill text-primary me-2"></i>Subject Land Parcel Information
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="detail-label">Land ID</div>
+                            <div class="detail-value fw-bold text-primary" th:text="${transfer.landRecord.landId}">LR-2026-00101</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">Survey / Sub-Div</div>
+                            <div class="detail-value fw-bold" th:text="${transfer.landRecord.surveyNumber + ' / ' + transfer.landRecord.subdivisionNumber}">142/2A</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">Total Area</div>
+                            <div class="detail-value fw-bold" th:text="${transfer.landRecord.totalArea + ' ' + transfer.landRecord.areaUnit.displayName}">3.5 Acres</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">Village</div>
+                            <div class="detail-value" th:text="${transfer.landRecord.village}">Narsapur</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">Mandal</div>
+                            <div class="detail-value" th:text="${transfer.landRecord.mandal}">Medak</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">District</div>
+                            <div class="detail-value" th:text="${transfer.landRecord.district}">Medak</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="detail-label">Transfer Legal Justification / Reason</div>
+                            <div class="detail-value bg-light p-3 rounded-2 text-dark small" th:text="${transfer.transferReason}">Reason</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attached Transfer Documents -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 fw-semibold text-secondary">
+                        <i class="bi bi-file-earmark-check-fill text-primary me-2"></i>Supporting Legal Deed
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${documents.empty}" class="text-center py-4 text-muted">
+                        <i class="bi bi-file-earmark-x fs-2 d-block mb-2"></i>
+                        No specific transfer deed attached to this request.
+                    </div>
+                    <div th:each="doc : ${documents}" class="p-3 border rounded-3 mb-2 bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 text-primary fw-bold" th:text="${doc.documentName}">Transfer Deed.pdf</h6>
+                                <div class="small text-muted" th:text="${doc.formattedFileSize} + ' &bull; ' + ${doc.documentType.displayName}">Size</div>
+                                <code class="small text-secondary" style="font-size: 0.7rem;" th:text="'SHA-256: ' + ${doc.sha256Hash}">hash</code>
+                            </div>
+                            <div>
+                                <a th:href="@{/documents/download/{id}(id=${doc.id})}" class="btn btn-sm btn-primary" target="_blank">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Decision Outcome (if already decided) -->
+    <div class="card shadow-sm border-0 mb-4" th:if="${transfer.status.name() == 'APPROVED' || transfer.status.name() == 'REJECTED'}">
+        <div class="card-header bg-white py-3"
+             th:classappend="${transfer.status.name() == 'APPROVED' ? 'border-top border-3 border-success' : 'border-top border-3 border-danger'}">
+            <h5 class="card-title mb-0 fw-semibold"
+                th:classappend="${transfer.status.name() == 'APPROVED' ? 'text-success' : 'text-danger'}">
+                <i class="bi me-2" th:classappend="${transfer.status.name() == 'APPROVED' ? 'bi-check-circle-fill' : 'bi-x-circle-fill'}"></i>
+                Official Decision Record: <span th:text="${transfer.status.displayName}">Decision</span>
+            </h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="detail-label">Decided By Approving Officer</div>
+                    <div class="detail-value fw-semibold" th:text="${transfer.reviewedBy != null ? transfer.reviewedBy.fullName : 'Pending Review'}">Officer Name</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="detail-label">Decision Timestamp</div>
+                    <div class="detail-value" th:text="${#temporals.format(transfer.reviewDate, 'dd-MMMM-yyyy HH:mm:ss')}">Timestamp</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="detail-label">Legal Effect</div>
+                    <div class="detail-value fw-bold" th:text="${transfer.status.name() == 'APPROVED' ? 'Title Ownership Legally Transferred' : 'Title Ownership Unchanged'}">Effect</div>
+                </div>
+                <div class="col-12">
+                    <div class="detail-label">Official Review Remarks / Justification</div>
+                    <div class="detail-value bg-light p-3 rounded-2" th:text="${transfer.reviewRemarks ?: 'No remarks recorded.'}">Remarks</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Decision Action Panel (for Approving Officers on pending requests) -->
+    <div class="card shadow-sm border-0 mb-5"
+         sec:authorize="hasAnyRole('SUPER_ADMIN', 'APPROVING_OFFICER')"
+         th:if="${!isCreator && (transfer.status.name() == 'PENDING' || transfer.status.name() == 'UNDER_REVIEW')}">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="card-title mb-0 fw-semibold text-secondary">
+                <i class="bi bi-check2-circle text-primary me-2"></i>Official Approver Determination
+            </h5>
+            <small class="text-muted">Review the legal deed and execute your administrative decision</small>
+        </div>
+        <div class="card-body p-4">
+            <div class="d-flex gap-3">
+                <!-- Approve Button triggers modal -->
+                <button type="button" class="btn btn-success px-4 fw-semibold py-2" data-bs-toggle="modal" data-bs-target="#approveModal">
+                    <i class="bi bi-check-circle-fill me-2"></i>Approve Ownership Transfer
+                </button>
+                <!-- Reject Button triggers modal -->
+                <button type="button" class="btn btn-danger px-4 fw-semibold py-2" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                    <i class="bi bi-x-circle-fill me-2"></i>Reject Transfer Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approve Modal -->
+    <div class="modal fade" id="approveModal" tabindex="-1" sec:authorize="hasAnyRole('SUPER_ADMIN', 'APPROVING_OFFICER')">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/transfers/approve/{id}(id=${transfer.id})}" method="post">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title"><i class="bi bi-check-circle-fill me-2"></i>Approve Ownership Transfer</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p>Are you sure you want to approve transfer request <strong><span th:text="${transfer.requestNumber}"></span></strong>?</p>
+                        <div class="alert alert-warning small">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            <strong>Irreversible Legal Effect:</strong> Approving this transfer will legally update the current ownership of Land Record <strong><span th:text="${transfer.landRecord.landId}"></span></strong> to <strong><span th:text="${transfer.newOwner.fullName}"></span></strong> and create a permanent, tamper-evident ownership history record.
+                        </div>
+                        <div class="mb-3">
+                            <label for="approvalRemarks" class="form-label fw-semibold">Approval Remarks (Optional)</label>
+                            <textarea class="form-control" id="approvalRemarks" name="remarks" rows="2"
+                                      placeholder="e.g. Sale deed verified with Sub-Registrar records. Title approved."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success fw-semibold">Confirm & Execute Title Transfer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1" sec:authorize="hasAnyRole('SUPER_ADMIN', 'APPROVING_OFFICER')">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/transfers/reject/{id}(id=${transfer.id})}" method="post">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title"><i class="bi bi-x-circle-fill me-2"></i>Reject Ownership Transfer</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p>Rejecting transfer request <strong><span th:text="${transfer.requestNumber}"></span></strong>. The current ownership of Land Record <strong><span th:text="${transfer.landRecord.landId}"></span></strong> will remain unchanged.</p>
+                        <div class="mb-3">
+                            <label for="rejectionRemarks" class="form-label fw-semibold">Official Rejection Reason <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="rejectionRemarks" name="remarks" rows="3"
+                                      placeholder="Explain legal reasons for rejection (e.g. Incomplete deed stamp / active court dispute)..." required minlength="5"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger fw-semibold">Confirm Rejection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

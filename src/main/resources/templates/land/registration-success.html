@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Registration Certificate - SLRMS</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Confirmation Banner -->
+            <div class="alert alert-success d-flex align-items-center mb-4 p-3 shadow-sm" role="alert">
+                <i class="bi bi-patch-check-fill fs-2 me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1 fw-bold">Land Parcel Registered Successfully!</h5>
+                    <p class="mb-0 small">The land record has been officially registered in the central land database with an immutable initial ownership record.</p>
+                </div>
+            </div>
+
+            <!-- Printable Certificate Card -->
+            <div class="card shadow border mb-4">
+                <div class="card-header bg-white p-4 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-shield-lock-fill fs-1 text-primary me-3"></i>
+                            <div>
+                                <h4 class="mb-0 fw-bold text-primary">LAND REGISTRATION ACKNOWLEDGEMENT</h4>
+                                <small class="text-muted">Secure Land Record Management System (SLRMS)</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 border border-success">
+                                <i class="bi bi-check-circle-fill me-1"></i>VERIFIED ACTIVE
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Land ID Showcase -->
+                    <div class="bg-light p-3 rounded-3 mb-4 text-center border">
+                        <small class="text-muted text-uppercase fw-semibold letter-spacing">Unique Land Identifier (Land ID)</small>
+                        <h2 class="display-6 fw-bold text-primary mb-0" th:text="${record.landId}">LR-2026-00101</h2>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Left Column: Land Details -->
+                        <div class="col-md-6 border-end">
+                            <h6 class="text-uppercase fw-bold text-secondary mb-3 pb-2 border-bottom">
+                                <i class="bi bi-geo-alt-fill text-primary me-2"></i>Cadastral Information
+                            </h6>
+                            <table class="table table-borderless table-sm mb-0">
+                                <tr>
+                                    <td class="text-muted" style="width: 45%;">Survey Number:</td>
+                                    <td class="fw-bold" th:text="${record.surveyNumber}">142</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Subdivision / Plot:</td>
+                                    <td class="fw-bold" th:text="${record.subdivisionNumber}">2A</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Land Classification:</td>
+                                    <td><span class="badge bg-secondary-subtle text-secondary" th:text="${record.landType.displayName}">Agricultural</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Total Registered Area:</td>
+                                    <td class="fw-bold" th:text="${record.totalArea + ' ' + record.areaUnit.displayName}">3.5 Acres</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Village / Locality:</td>
+                                    <td class="fw-semibold" th:text="${record.village}">Narsapur</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Mandal / Tehsil:</td>
+                                    <td class="fw-semibold" th:text="${record.mandal}">Medak</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">District & State:</td>
+                                    <td class="fw-semibold" th:text="${record.district + ', ' + record.state}">Medak, Telangana</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">PIN Code:</td>
+                                    <td class="fw-semibold" th:text="${record.postalCode}">502313</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Registration Date:</td>
+                                    <td class="fw-semibold" th:text="${#temporals.format(record.registrationDate, 'dd-MMMM-yyyy')}">15-January-2026</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Right Column: Owner & Registration Meta -->
+                        <div class="col-md-6">
+                            <h6 class="text-uppercase fw-bold text-secondary mb-3 pb-2 border-bottom">
+                                <i class="bi bi-person-badge-fill text-primary me-2"></i>Owner & Officer Details
+                            </h6>
+                            <table class="table table-borderless table-sm mb-0">
+                                <tr>
+                                    <td class="text-muted" style="width: 45%;">Current Title Owner:</td>
+                                    <td class="fw-bold text-primary" th:text="${record.currentOwner.fullName}">Aarav Patel</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Guardian / Parent:</td>
+                                    <td class="fw-semibold" th:text="${record.currentOwner.guardianName}">Mahesh Patel</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Contact Phone:</td>
+                                    <td class="fw-semibold" th:text="${record.currentOwner.contactNumber}">+91 98450 12345</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">ID Document Type:</td>
+                                    <td class="fw-semibold" th:text="${record.currentOwner.idType.displayName}">Aadhaar</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Masked ID Number:</td>
+                                    <td><code th:text="${record.currentOwner.idNumberMasked}">XXXXXXXX4582</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Residential Address:</td>
+                                    <td class="small" th:text="${record.currentOwner.address}">Hyderabad, Telangana</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Registering Officer:</td>
+                                    <td class="fw-semibold" th:text="${record.registeredBy != null ? record.registeredBy.fullName : 'System / Officer'}">Officer Name</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Registered Timestamp:</td>
+                                    <td class="small text-muted" th:text="${#temporals.format(record.createdAt, 'dd-MMM-yyyy HH:mm:ss')}">Timestamp</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Attached Documents Section -->
+                    <div class="mt-4 pt-3 border-top" th:if="${!record.documents.empty}">
+                        <h6 class="text-uppercase fw-bold text-secondary mb-3">
+                            <i class="bi bi-file-earmark-check-fill text-primary me-2"></i>Registered Documents
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Document Type</th>
+                                        <th>File Name</th>
+                                        <th>File Size</th>
+                                        <th>Integrity SHA-256 Hash</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="doc : ${record.documents}">
+                                        <td th:text="${doc.documentType.displayName}">Sale Deed</td>
+                                        <td th:text="${doc.documentName}">Deed.pdf</td>
+                                        <td th:text="${doc.formattedFileSize}">1.2 MB</td>
+                                        <td><code class="small" th:text="${#strings.substring(doc.sha256Hash, 0, 16) + '...'}">hash</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Footer with Actions -->
+                <div class="card-footer bg-white p-3 d-flex justify-content-between align-items-center no-print">
+                    <span class="text-muted small">
+                        <i class="bi bi-shield-check text-success me-1"></i>Logged in System Audit Records
+                    </span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-print">
+                            <i class="bi bi-printer-fill me-1"></i>Print Slip
+                        </button>
+                        <a th:href="@{/land/records}" class="btn btn-outline-primary">
+                            <i class="bi bi-list-columns me-1"></i>All Records
+                        </a>
+                        <a th:href="@{/land/register}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>Register Another
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- Sidebar Fragment -->
+<div th:fragment="sidebar" id="sidebar-wrapper" class="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <i class="bi bi-shield-lock-fill me-2"></i>
+        <span class="brand-text">SLRMS</span>
+    </div>
+    <div class="sidebar-brand-subtitle">Land Record Management</div>
+
+    <hr class="sidebar-divider">
+
+    <!-- Navigation -->
+    <ul class="nav flex-column sidebar-nav">
+
+        <!-- SUPER_ADMIN Menu -->
+        <li sec:authorize="hasRole('SUPER_ADMIN')" class="nav-section-title">Administration</li>
+        <li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
+            <a class="nav-link" th:href="@{/admin/dashboard}" th:classappend="${activeMenu == 'dashboard'} ? 'active' : ''">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
+            <a class="nav-link" th:href="@{/admin/users}" th:classappend="${activeMenu == 'users'} ? 'active' : ''">
+                <i class="bi bi-people-fill"></i>
+                <span>User Management</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
+            <a class="nav-link" th:href="@{/admin/audit-logs}" th:classappend="${activeMenu == 'audit'} ? 'active' : ''">
+                <i class="bi bi-journal-text"></i>
+                <span>Audit Logs</span>
+            </a>
+        </li>
+
+        <!-- LAND_OFFICER Menu -->
+        <li sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER')" class="nav-section-title">Land Management</li>
+        <li class="nav-item" sec:authorize="hasRole('LAND_OFFICER')">
+            <a class="nav-link" th:href="@{/officer/dashboard}" th:classappend="${activeMenu == 'officer-dashboard'} ? 'active' : ''">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER')">
+            <a class="nav-link" th:href="@{/land/register}" th:classappend="${activeMenu == 'register'} ? 'active' : ''">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Register Land</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER','APPROVING_OFFICER')">
+            <a class="nav-link" th:href="@{/land/records}" th:classappend="${activeMenu == 'records'} ? 'active' : ''">
+                <i class="bi bi-map-fill"></i>
+                <span>Land Records</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER')">
+            <a class="nav-link" th:href="@{/documents}" th:classappend="${activeMenu == 'documents'} ? 'active' : ''">
+                <i class="bi bi-file-earmark-text-fill"></i>
+                <span>Documents</span>
+            </a>
+        </li>
+
+        <!-- Transfer Management -->
+        <li sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER','APPROVING_OFFICER')" class="nav-section-title">Transfers</li>
+        <li class="nav-item" sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER')">
+            <a class="nav-link" th:href="@{/transfers/create}" th:classappend="${activeMenu == 'create-transfer'} ? 'active' : ''">
+                <i class="bi bi-arrow-left-right"></i>
+                <span>New Transfer</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER','APPROVING_OFFICER')">
+            <a class="nav-link" th:href="@{/transfers}" th:classappend="${activeMenu == 'transfers'} ? 'active' : ''">
+                <i class="bi bi-list-check"></i>
+                <span>Transfer Requests</span>
+            </a>
+        </li>
+
+        <!-- APPROVING_OFFICER Menu -->
+        <li sec:authorize="hasRole('APPROVING_OFFICER')" class="nav-section-title">Approvals</li>
+        <li class="nav-item" sec:authorize="hasRole('APPROVING_OFFICER')">
+            <a class="nav-link" th:href="@{/approvals/dashboard}" th:classappend="${activeMenu == 'approval-dashboard'} ? 'active' : ''">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('APPROVING_OFFICER')">
+            <a class="nav-link" th:href="@{/approvals/pending}" th:classappend="${activeMenu == 'pending-approvals'} ? 'active' : ''">
+                <i class="bi bi-hourglass-split"></i>
+                <span>Pending Approvals</span>
+            </a>
+        </li>
+
+        <!-- Reports -->
+        <li sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER','APPROVING_OFFICER')" class="nav-section-title">Reports</li>
+        <li class="nav-item" sec:authorize="hasAnyRole('SUPER_ADMIN','LAND_OFFICER','APPROVING_OFFICER')">
+            <a class="nav-link" th:href="@{/reports}" th:classappend="${activeMenu == 'reports'} ? 'active' : ''">
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Reports</span>
+            </a>
+        </li>
+    </ul>
+
+    <hr class="sidebar-divider mt-auto">
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        <small class="text-muted">SLRMS v1.0.0</small>
+    </div>
+</div>
+</html>

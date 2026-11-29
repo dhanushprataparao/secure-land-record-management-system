@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="'Edit Land - ' + ${record.landId}">Edit Land Record</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-pencil-square text-primary me-2"></i>Edit Land Information</h2>
+            <p class="text-muted small mb-0" th:text="'Modifying permitted metadata for Land ID: ' + ${record.landId}"></p>
+        </div>
+        <div>
+            <a th:href="@{/land/view/{id}(id=${record.landId})}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Record
+            </a>
+        </div>
+    </div>
+
+    <!-- Security Policy Notice -->
+    <div class="alert alert-info d-flex align-items-center mb-4 p-3 shadow-sm" role="alert">
+        <i class="bi bi-shield-lock-fill fs-3 me-3 text-info"></i>
+        <div>
+            <h6 class="alert-heading mb-1 fw-bold">Cadastral Integrity Policy</h6>
+            <span class="small">
+                Survey numbers, subdivision identifiers, registered area, and legal title owner information cannot be directly altered from this form.
+                To legally change ownership, please initiate an official <strong>Ownership Transfer Request</strong>.
+            </span>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="card-title mb-0 fw-semibold text-secondary">
+                <i class="bi bi-sliders me-2 text-primary"></i>Permitted Land Metadata
+            </h5>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="@{/land/edit/{id}(id=${record.landId})}" th:object="${editDTO}" method="post">
+
+                <!-- Read-only Summary Cards -->
+                <div class="row g-3 mb-4 p-3 bg-light rounded-3">
+                    <div class="col-md-3">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Land ID</small>
+                        <strong class="text-primary" th:text="${record.landId}">LR-2026-00101</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Survey / Sub-Div</small>
+                        <strong th:text="${record.surveyNumber + ' / ' + record.subdivisionNumber}">142/2A</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Current Title Owner</small>
+                        <strong th:text="${record.currentOwner.fullName}">Aarav Patel</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Total Registered Area</small>
+                        <strong th:text="${record.totalArea + ' ' + record.areaUnit.displayName}">3.5 Acres</strong>
+                    </div>
+                </div>
+
+                <!-- Editable Fields -->
+                <div class="mb-4">
+                    <label for="propertyDescription" class="form-label fw-semibold">
+                        Property Description & Physical Boundaries
+                    </label>
+                    <textarea class="form-control" id="propertyDescription" th:field="*{propertyDescription}" rows="4"
+                              th:classappend="${#fields.hasErrors('propertyDescription')} ? 'is-invalid' : ''"
+                              placeholder="Update physical boundary description (North, South, East, West boundaries, land marks, etc.)"></textarea>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('propertyDescription')}" th:errors="*{propertyDescription}"></div>
+                    <small class="text-muted">Maximum 1000 characters.</small>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="publicRecord" th:field="*{public}">
+                        <label class="form-check-label fw-semibold" for="publicRecord">
+                            Make Available in Public Citizen Search Portal
+                        </label>
+                    </div>
+                    <small class="text-muted d-block ps-4">
+                        When enabled, citizens can verify basic non-sensitive cadastral information in the public portal.
+                    </small>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/land/view/{id}(id=${record.landId})}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                        <i class="bi bi-check-lg me-1"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

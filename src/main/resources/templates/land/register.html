@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Register Land - SLRMS</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-plus-circle-fill text-primary me-2"></i>New Land Registration</h2>
+            <p class="text-muted small mb-0">Record a new cadastral land parcel and establish initial ownership title</p>
+        </div>
+        <div>
+            <a th:href="@{/land/records}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>View All Records
+            </a>
+        </div>
+    </div>
+
+    <form th:action="@{/land/register}" th:object="${landDTO}" method="post" enctype="multipart/form-data" class="needs-validation">
+        
+        <!-- SECTION 1: CADASTRAL & LAND DETAILS -->
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2">1</span>
+                    <h5 class="mb-0 fw-semibold text-secondary">Land & Cadastral Details</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="surveyNumber" class="form-label">Survey Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="surveyNumber" th:field="*{surveyNumber}"
+                               th:classappend="${#fields.hasErrors('surveyNumber')} ? 'is-invalid' : ''"
+                               placeholder="e.g. 142" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('surveyNumber')}" th:errors="*{surveyNumber}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="subdivisionNumber" class="form-label">Subdivision / Plot No. <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="subdivisionNumber" th:field="*{subdivisionNumber}"
+                               th:classappend="${#fields.hasErrors('subdivisionNumber')} ? 'is-invalid' : ''"
+                               placeholder="e.g. 2A" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('subdivisionNumber')}" th:errors="*{subdivisionNumber}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="landType" class="form-label">Land Classification <span class="text-danger">*</span></label>
+                        <select class="form-select" id="landType" th:field="*{landType}"
+                                th:classappend="${#fields.hasErrors('landType')} ? 'is-invalid' : ''" required>
+                            <option value="">-- Select Land Type --</option>
+                            <option th:each="type : ${landTypes}" th:value="${type}" th:text="${type.displayName}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('landType')}" th:errors="*{landType}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="registrationDate" class="form-label">Registration Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="registrationDate" th:field="*{registrationDate}"
+                               th:classappend="${#fields.hasErrors('registrationDate')} ? 'is-invalid' : ''" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('registrationDate')}" th:errors="*{registrationDate}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="totalArea" class="form-label">Total Area <span class="text-danger">*</span></label>
+                        <input type="number" step="0.0001" min="0.0001" class="form-control" id="totalArea" th:field="*{totalArea}"
+                               th:classappend="${#fields.hasErrors('totalArea')} ? 'is-invalid' : ''"
+                               placeholder="e.g. 3.5000" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('totalArea')}" th:errors="*{totalArea}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="areaUnit" class="form-label">Area Unit <span class="text-danger">*</span></label>
+                        <select class="form-select" id="areaUnit" th:field="*{areaUnit}"
+                                th:classappend="${#fields.hasErrors('areaUnit')} ? 'is-invalid' : ''" required>
+                            <option value="">-- Select Unit --</option>
+                            <option th:each="u : ${areaUnits}" th:value="${u}" th:text="${u.displayName}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('areaUnit')}" th:errors="*{areaUnit}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="village" class="form-label">Village / Locality <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="village" th:field="*{village}"
+                               th:classappend="${#fields.hasErrors('village')} ? 'is-invalid' : ''"
+                               placeholder="e.g. Narsapur" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('village')}" th:errors="*{village}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="mandal" class="form-label">Mandal / Tehsil <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="mandal" th:field="*{mandal}"
+                               th:classappend="${#fields.hasErrors('mandal')} ? 'is-invalid' : ''"
+                               placeholder="e.g. Medak" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('mandal')}" th:errors="*{mandal}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="district" class="form-label">District <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="district" th:field="*{district}"
+                               th:classappend="${#fields.hasErrors('district')} ? 'is-invalid' : ''"
+                               placeholder="e.g. Medak" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="state" class="form-label">State <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="state" th:field="*{state}"
+                               th:classappend="${#fields.hasErrors('state')} ? 'is-invalid' : ''" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('state')}" th:errors="*{state}"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="postalCode" class="form-label">PIN / Postal Code <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="postalCode" th:field="*{postalCode}"
+                               th:classappend="${#fields.hasErrors('postalCode')} ? 'is-invalid' : ''"
+                               placeholder="6-digit PIN code" maxlength="6" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"></div>
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-center">
+                        <div class="form-check form-switch mt-4">
+                            <input class="form-check-input" type="checkbox" id="isPublic" th:field="*{public}">
+                            <label class="form-check-label fw-semibold" for="isPublic">Publicly Searchable</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="propertyDescription" class="form-label">Property Description & Boundaries</label>
+                        <textarea class="form-control" id="propertyDescription" th:field="*{propertyDescription}" rows="2"
+                                  placeholder="Specify physical boundaries (North, South, East, West) and property features..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: OWNER INFORMATION -->
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2">2</span>
+                    <h5 class="mb-0 fw-semibold text-secondary">Owner Identification & Contact</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="ownerFullName" class="form-label">Full Legal Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="ownerFullName" th:field="*{ownerFullName}"
+                               th:classappend="${#fields.hasErrors('ownerFullName')} ? 'is-invalid' : ''"
+                               placeholder="As shown in government identity document" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('ownerFullName')}" th:errors="*{ownerFullName}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="guardianName" class="form-label">Father / Mother / Guardian Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="guardianName" th:field="*{guardianName}"
+                               th:classappend="${#fields.hasErrors('guardianName')} ? 'is-invalid' : ''" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('guardianName')}" th:errors="*{guardianName}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="contactNumber" class="form-label">Contact Phone Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="contactNumber" th:field="*{contactNumber}"
+                               th:classappend="${#fields.hasErrors('contactNumber')} ? 'is-invalid' : ''"
+                               placeholder="e.g. 9876543210" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('contactNumber')}" th:errors="*{contactNumber}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                               placeholder="name@example.com">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label for="idType" class="form-label">ID Type <span class="text-danger">*</span></label>
+                                <select class="form-select" id="idType" th:field="*{idType}"
+                                        th:classappend="${#fields.hasErrors('idType')} ? 'is-invalid' : ''" required>
+                                    <option value="">-- Type --</option>
+                                    <option th:each="idt : ${idTypes}" th:value="${idt}" th:text="${idt.displayName}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('idType')}" th:errors="*{idType}"></div>
+                            </div>
+                            <div class="col-6">
+                                <label for="idNumber" class="form-label">ID Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="idNumber" th:field="*{idNumber}"
+                                       th:classappend="${#fields.hasErrors('idNumber')} ? 'is-invalid' : ''"
+                                       placeholder="Masked on save" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('idNumber')}" th:errors="*{idNumber}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="address" class="form-label">Permanent Residential Address <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="address" th:field="*{address}" rows="2"
+                                  th:classappend="${#fields.hasErrors('address')} ? 'is-invalid' : ''"
+                                  placeholder="Complete address including door number, street, city and state" required></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: SUPPORTING DOCUMENTS -->
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2">3</span>
+                    <h5 class="mb-0 fw-semibold text-secondary">Supporting Legal Documents</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="deedFile" class="form-label">
+                            Registered Land Deed (PDF/PNG/JPG) <span class="text-danger">*</span>
+                        </label>
+                        <input type="file" class="form-control" id="deedFile" name="deedFile"
+                               th:classappend="${#fields.hasErrors('deedFile')} ? 'is-invalid' : ''"
+                               accept=".pdf,.png,.jpg,.jpeg" required>
+                        <small class="text-muted">Primary title deed document (max 10MB)</small>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('deedFile')}" th:errors="*{deedFile}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="ownershipProofFile" class="form-label">Ownership Proof / Tax Receipt</label>
+                        <input type="file" class="form-control" id="ownershipProofFile" name="ownershipProofFile"
+                               accept=".pdf,.png,.jpg,.jpeg">
+                        <small class="text-muted">Revenue receipt / certificate (Optional)</small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="identityProofFile" class="form-label">Owner Identity Proof</label>
+                        <input type="file" class="form-control" id="identityProofFile" name="identityProofFile"
+                               accept=".pdf,.png,.jpg,.jpeg">
+                        <small class="text-muted">Aadhaar / PAN copy (Optional)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+            <a th:href="@{/land/records}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-5 fw-semibold">
+                <i class="bi bi-check-circle-fill me-2"></i>Register Land Record
+            </button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

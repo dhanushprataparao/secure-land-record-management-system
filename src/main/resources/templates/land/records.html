@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Land Records - SLRMS</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-map-fill text-primary me-2"></i>Land Records Registry</h2>
+            <p class="text-muted small mb-0">Browse, search, and manage registered cadastral land records</p>
+        </div>
+        <div sec:authorize="hasAnyRole('SUPER_ADMIN', 'LAND_OFFICER')">
+            <a th:href="@{/land/register}" class="btn btn-primary">
+                <i class="bi bi-plus-circle-fill me-1"></i>Register New Land
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="search-bar mb-4">
+        <form th:action="@{/land/records}" method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="keyword" class="form-label">Search Query</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" id="keyword" name="keyword"
+                           th:value="${keyword}" placeholder="Land ID, Survey No, Owner, Village...">
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label for="district" class="form-label">District</label>
+                <select class="form-select" id="district" name="district">
+                    <option value="">All Districts</option>
+                    <option th:each="dist : ${districts}" th:value="${dist}"
+                            th:text="${dist}" th:selected="${dist == selectedDistrict}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label for="landType" class="form-label">Land Type</label>
+                <select class="form-select" id="landType" name="landType">
+                    <option value="">All Types</option>
+                    <option th:each="type : ${landTypes}" th:value="${type}"
+                            th:text="${type.displayName}" th:selected="${type == selectedLandType}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label for="status" class="form-label">Record Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option th:each="stat : ${recordStatuses}" th:value="${stat}"
+                            th:text="${stat.displayName}" th:selected="${stat == selectedStatus}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-funnel-fill me-1"></i>Filter
+                </button>
+                <a th:href="@{/land/records}" class="btn btn-outline-secondary" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Container -->
+    <div class="table-container mb-4">
+        <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+            <span class="fw-semibold text-secondary">
+                Found <span class="badge bg-primary rounded-pill" th:text="${records.totalElements}">0</span> Registered Records
+            </span>
+            <span class="small text-muted">
+                Page <span th:text="${records.number + 1}">1</span> of <span th:text="${records.totalPages == 0 ? 1 : records.totalPages}">1</span>
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>
+                            <a th:href="@{/land/records(keyword=${keyword}, district=${selectedDistrict}, landType=${selectedLandType}, status=${selectedStatus}, sort='landId', dir=${reverseSortDir})}"
+                               class="text-decoration-none text-secondary">
+                                Land ID <i class="bi bi-arrow-down-up small"></i>
+                            </a>
+                        </th>
+                        <th>Survey / Sub-Div</th>
+                        <th>Current Title Owner</th>
+                        <th>Type</th>
+                        <th>Area</th>
+                        <th>Location (Village, District)</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${records.empty}">
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                            No land records match your criteria.
+                        </td>
+                    </tr>
+                    <tr th:each="r : ${records.content}">
+                        <td>
+                            <a th:href="@{/land/view/{id}(id=${r.landId})}" class="fw-bold text-primary text-decoration-none">
+                                <span th:text="${r.landId}">LR-2026-00101</span>
+                            </a>
+                        </td>
+                        <td class="fw-semibold" th:text="${r.surveyNumber + ' / ' + r.subdivisionNumber}">142/2A</td>
+                        <td>
+                            <div class="fw-semibold" th:text="${r.currentOwner.fullName}">Aarav Patel</div>
+                            <small class="text-muted" th:text="${r.currentOwner.contactNumber}">9876543210</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary" th:text="${r.landType.displayName}">Type</span>
+                        </td>
+                        <td th:text="${r.totalArea + ' ' + r.areaUnit.displayName}">3.5 Acres</td>
+                        <td th:text="${r.village + ', ' + r.district}">Narsapur, Medak</td>
+                        <td class="small" th:text="${#temporals.format(r.registrationDate, 'dd-MMM-yyyy')}">15-Jan-2026</td>
+                        <td>
+                            <span class="badge badge-status"
+                                  th:classappend="${r.status.name() == 'ACTIVE' ? 'badge-active' : (r.status.name() == 'INACTIVE' ? 'badge-inactive' : 'badge-under-review')}"
+                                  th:text="${r.status.displayName}">Active</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a th:href="@{/land/view/{id}(id=${r.landId})}" class="btn btn-outline-primary" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a th:href="@{/land/edit/{id}(id=${r.landId})}" class="btn btn-outline-secondary"
+                                   sec:authorize="hasAnyRole('SUPER_ADMIN', 'LAND_OFFICER')" title="Edit Metadata">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a th:href="@{/transfers/create(landId=${r.landId})}" class="btn btn-outline-info"
+                                   sec:authorize="hasAnyRole('SUPER_ADMIN', 'LAND_OFFICER')"
+                                   th:if="${r.status.name() == 'ACTIVE'}" title="Initiate Ownership Transfer">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="p-3 bg-white border-top d-flex justify-content-between align-items-center" th:if="${records.totalPages > 1}">
+            <div class="small text-muted">
+                Showing entries <span th:text="${records.number * records.size + 1}">1</span> to
+                <span th:text="${(records.number + 1) * records.size > records.totalElements ? records.totalElements : (records.number + 1) * records.size}">10</span>
+                of <span th:text="${records.totalElements}">100</span>
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${records.first} ? 'disabled' : ''">
+                        <a class="page-link" th:href="@{/land/records(keyword=${keyword}, district=${selectedDistrict}, landType=${selectedLandType}, status=${selectedStatus}, sort=${sortField}, dir=${sortDir}, page=${records.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, (records.totalPages > 0 ? records.totalPages - 1 : 0))}"
+                        th:classappend="${i == records.number} ? 'active' : ''">
+                        <a class="page-link" th:href="@{/land/records(keyword=${keyword}, district=${selectedDistrict}, landType=${selectedLandType}, status=${selectedStatus}, sort=${sortField}, dir=${sortDir}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${records.last} ? 'disabled' : ''">
+                        <a class="page-link" th:href="@{/land/records(keyword=${keyword}, district=${selectedDistrict}, landType=${selectedLandType}, status=${selectedStatus}, sort=${sortField}, dir=${sortDir}, page=${records.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

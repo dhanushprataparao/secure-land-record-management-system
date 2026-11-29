@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 text-navy mb-1 fw-bold">
+                <i class="bi bi-speedometer2 me-2"></i>Executive Administration Dashboard
+            </h2>
+            <p class="text-muted small mb-0">Centralized Cadastral Telemetry & Relational Data Monitoring</p>
+        </div>
+        <div>
+            <a th:href="@{/reports}" class="btn btn-outline-primary btn-sm me-2">
+                <i class="bi bi-file-earmark-bar-graph me-1"></i>Analytics & Reports
+            </a>
+            <a th:href="@{/land/register}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Register New Land
+            </a>
+        </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-2">
+            <div class="card h-100 border-0 shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small fw-semibold">Total Lands</span>
+                        <div class="bg-primary-subtle text-primary p-2 rounded">
+                            <i class="bi bi-map-fill"></i>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-0 text-navy" th:text="${stats.totalLandRecords}">0</h3>
+                    <small class="text-muted">Registered Parcels</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-2">
+            <div class="card h-100 border-0 shadow-sm border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small fw-semibold">Landowners</span>
+                        <div class="bg-info-subtle text-info p-2 rounded">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-0 text-navy" th:text="${stats.totalLandOwners}">0</h3>
+                    <small class="text-muted">Title Holders</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-2">
+            <div class="card h-100 border-0 shadow-sm border-start border-secondary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small fw-semibold">System Users</span>
+                        <div class="bg-secondary-subtle text-secondary p-2 rounded">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-0 text-navy" th:text="${stats.totalUsers}">0</h3>
+                    <small class="text-muted">Officers & Admins</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-2">
+            <div class="card h-100 border-0 shadow-sm border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small fw-semibold">Pending</span>
+                        <div class="bg-warning-subtle text-warning p-2 rounded">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-0 text-warning" th:text="${stats.pendingTransfers}">0</h3>
+                    <small class="text-muted">Transfers Queue</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-2">
+            <div class="card h-100 border-0 shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small fw-semibold">Approved</span>
+                        <div class="bg-success-subtle text-success p-2 rounded">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-0 text-success" th:text="${stats.approvedTransfers}">0</h3>
+                    <small class="text-muted">Transfers Executed</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-2">
+            <div class="card h-100 border-0 shadow-sm border-start border-danger border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small fw-semibold">Rejected</span>
+                        <div class="bg-danger-subtle text-danger p-2 rounded">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </div>
+                    </div>
+                    <h3 class="h4 fw-bold mb-0 text-danger" th:text="${stats.rejectedTransfers}">0</h3>
+                    <small class="text-muted">Transfers Denied</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+        <!-- Monthly Trends -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-navy fw-semibold">
+                        <i class="bi bi-graph-up me-2 text-primary"></i>Monthly Land Registrations Trend
+                    </h5>
+                    <span class="badge bg-light text-muted border">Last 6 Months</span>
+                </div>
+                <div class="card-body">
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Land Type Breakdown -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 text-navy fw-semibold">
+                        <i class="bi bi-pie-chart-fill me-2 text-info"></i>Land Type Distribution
+                    </h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <div style="height: 250px; width: 100%; position: relative;">
+                        <canvas id="landTypeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- District Distribution -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 text-navy fw-semibold">
+                        <i class="bi bi-bar-chart-steps me-2 text-warning"></i>Registered Lands by District
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div style="height: 260px; position: relative;">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Tables -->
+    <div class="row g-4">
+        <!-- Recently Registered Lands -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-navy fw-semibold">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>Recently Registered Lands
+                    </h5>
+                    <a th:href="@{/land/records}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small">
+                            <tr>
+                                <th>Land ID</th>
+                                <th>Survey No</th>
+                                <th>District</th>
+                                <th>Owner</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="lr : ${stats.recentRecords}">
+                                <td>
+                                    <span class="badge bg-dark-subtle text-dark font-monospace" th:text="${lr.landId}">LR-2026-00001</span>
+                                </td>
+                                <td th:text="${lr.surveyNumber}">101/A</td>
+                                <td th:text="${lr.district}">Hyderabad</td>
+                                <td th:text="${lr.currentOwner != null ? lr.currentOwner.fullName : 'N/A'}">Owner Name</td>
+                                <td class="small text-muted" th:text="${#temporals.format(lr.registrationDate, 'dd-MMM-yyyy')}">01-Jan-2026</td>
+                                <td>
+                                    <a th:href="@{/land/view/{id}(id=${lr.landId})}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(stats.recentRecords)}">
+                                <td colspan="6" class="text-center text-muted py-3">No land records registered yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Ownership Transfers -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-navy fw-semibold">
+                        <i class="bi bi-arrow-left-right me-2 text-success"></i>Recent Ownership Transfers
+                    </h5>
+                    <a th:href="@{/transfers}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small">
+                            <tr>
+                                <th>Request No</th>
+                                <th>Land ID</th>
+                                <th>Transfer</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="tr : ${stats.recentTransfers}">
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary font-monospace" th:text="${tr.requestNumber}">TR-2026-00001</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/land/view/{id}(id=${tr.landRecord.landId})}" class="text-decoration-none fw-semibold" th:text="${tr.landRecord.landId}">LR-101</a>
+                                </td>
+                                <td class="small">
+                                    <div class="text-muted" th:text="${tr.currentOwner.fullName}">Previous</div>
+                                    <i class="bi bi-arrow-down small text-primary"></i>
+                                    <div class="fw-semibold text-navy" th:text="${tr.newOwner.fullName}">New Owner</div>
+                                </td>
+                                <td>
+                                    <span th:if="${tr.status.name() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                                    <span th:if="${tr.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                                    <span th:if="${tr.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/transfers/review/{id}(id=${tr.id})}" class="btn btn-sm btn-outline-primary">
+                                        Review
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(stats.recentTransfers)}">
+                                <td colspan="5" class="text-center text-muted py-3">No transfer requests submitted yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js Scripts -->
+<th:block layout:fragment="scripts">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const monthlyLabels = /*[[${stats.monthlyLabels}]]*/ [];
+        const monthlyData = /*[[${stats.monthlyData}]]*/ [];
+        const districtLabels = /*[[${stats.districtLabels}]]*/ [];
+        const districtData = /*[[${stats.districtData}]]*/ [];
+        const landTypeLabels = /*[[${stats.landTypeLabels}]]*/ [];
+        const landTypeData = /*[[${stats.landTypeData}]]*/ [];
+
+        // 1. Monthly Trends Chart
+        const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(ctxMonthly, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Registrations',
+                    data: monthlyData,
+                    borderColor: '#1a365d',
+                    backgroundColor: 'rgba(26, 54, 93, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#2b6cb0',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 2. Land Type Breakdown (Doughnut Chart)
+        const ctxType = document.getElementById('landTypeChart').getContext('2d');
+        new Chart(ctxType, {
+            type: 'doughnut',
+            data: {
+                labels: landTypeLabels,
+                datasets: [{
+                    data: landTypeData,
+                    backgroundColor: [
+                        '#2b6cb0', '#319795', '#d69e2e', '#e53e3e',
+                        '#805ad5', '#dd6b20', '#4a5568'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 3. District Distribution (Bar Chart)
+        const ctxDistrict = document.getElementById('districtChart').getContext('2d');
+        new Chart(ctxDistrict, {
+            type: 'bar',
+            data: {
+                labels: districtLabels,
+                datasets: [{
+                    label: 'Parcels Registered',
+                    data: districtData,
+                    backgroundColor: '#3182ce',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+</th:block>
+
+</body>
+</html>

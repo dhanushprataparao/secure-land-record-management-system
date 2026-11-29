@@ -1,0 +1,43 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Environment / Secrets
+.env
+*.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Upload directory contents (not structure)
+uploads/documents/*
+!uploads/documents/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Maven wrapper jar (downloaded on first run)
+!.mvn/wrapper/maven-wrapper.jar
+
+# Compiled class files
+*.class
+
+# Package files
+*.jar
+*.war
+*.ear
+
+# Crash reports
+hs_err_pid*

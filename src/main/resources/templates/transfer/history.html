@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="'Ownership History - ' + ${record.landId}">Ownership History</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-clock-history text-primary me-2"></i>Land Title & Ownership History</h2>
+            <p class="text-muted small mb-0" th:text="'Immutable ownership transition chain for Land ID: ' + ${record.landId}"></p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-print">
+                <i class="bi bi-printer me-1"></i>Print History
+            </button>
+            <a th:href="@{/land/view/{id}(id=${record.landId})}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Record
+            </a>
+        </div>
+    </div>
+
+    <!-- Land Summary Header Card -->
+    <div class="card shadow-sm border-0 mb-4 p-4 bg-light">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <small class="text-muted text-uppercase fw-bold">Land Identifier</small>
+                <h4 class="text-primary fw-bold mb-0" th:text="${record.landId}">LR-2026-00101</h4>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted text-uppercase fw-bold">Survey / Sub-Div</small>
+                <div class="fw-bold" th:text="${record.surveyNumber + ' / ' + record.subdivisionNumber}">142/2A</div>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted text-uppercase fw-bold">Current Title Owner</small>
+                <div class="fw-bold text-success" th:text="${record.currentOwner.fullName}">Current Owner</div>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted text-uppercase fw-bold">Location & Area</small>
+                <div class="small fw-semibold" th:text="${record.village + ', ' + record.district + ' (' + record.totalArea + ' ' + record.areaUnit.displayName + ')'}">Narsapur, Medak</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ownership Timeline Card -->
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-semibold text-secondary">
+                <i class="bi bi-journal-check text-primary me-2"></i>Ownership Chain Timeline
+            </h5>
+            <span class="badge bg-secondary-subtle text-secondary" th:text="${history.size()} + ' Historical Records'">0 Records</span>
+        </div>
+        <div class="card-body p-4">
+            <div class="timeline">
+                <div class="timeline-item" th:each="h, iterStat : ${history}">
+                    <div class="p-3 border rounded-3 bg-white shadow-sm mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge" th:classappend="${iterStat.first ? 'bg-success' : 'bg-secondary'}"
+                                  th:text="${iterStat.first ? 'Current Legal Owner' : 'Historical Title Holder'}">Status</span>
+                            <span class="small text-muted" th:text="${#temporals.format(h.transferDate, 'dd-MMMM-yyyy HH:mm:ss')}">Date</span>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6">
+                                <small class="text-muted d-block">Transferred To (New Owner):</small>
+                                <strong class="fs-6 text-primary" th:text="${h.newOwner.fullName}">New Owner</strong>
+                                <div class="small text-muted" th:text="'Guardian: ' + ${h.newOwner.guardianName} + ' | Contact: ' + ${h.newOwner.contactNumber}">Guardian</div>
+                            </div>
+                            <div class="col-md-6 border-start ps-3">
+                                <small class="text-muted d-block">Transferred From (Previous Owner):</small>
+                                <strong class="fs-6 text-secondary" th:text="${h.previousOwner.fullName}">Previous Owner</strong>
+                                <div class="small text-muted" th:text="'Guardian: ' + ${h.previousOwner.guardianName}">Guardian</div>
+                            </div>
+                        </div>
+
+                        <div class="p-2 bg-light rounded-2 small text-secondary mb-2" th:if="${h.remarks != null}">
+                            <strong>Official Remarks:</strong> <span th:text="${h.remarks}">Remarks</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center small text-muted pt-2 border-top">
+                            <div>
+                                <i class="bi bi-person-check me-1"></i>Approved by: <strong th:text="${h.approvedBy != null ? h.approvedBy.fullName : 'Officer'}">Officer</strong>
+                                <span th:if="${h.transferRequest != null}">
+                                    &bull; Request Ref: <code th:text="${h.transferRequest.requestNumber}">TR-001</code>
+                                </span>
+                            </div>
+                            <div th:if="${h.blockchainHash != null}">
+                                <i class="bi bi-shield-check text-success me-1"></i>Integrity Hash:
+                                <code class="small" th:text="${#strings.substring(h.blockchainHash, 0, 16) + '...'}" th:title="${h.blockchainHash}">Hash</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

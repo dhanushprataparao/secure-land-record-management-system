@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Document Management - SLRMS</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-file-earmark-lock2-fill text-primary me-2"></i>Legal Document Registry</h2>
+            <p class="text-muted small mb-0">Secure repository of cadastral deeds, title certificates, and mutation orders</p>
+        </div>
+        <div sec:authorize="hasAnyRole('SUPER_ADMIN', 'LAND_OFFICER')">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Document
+            </button>
+        </div>
+    </div>
+
+    <!-- Security & Integrity Banner -->
+    <div class="alert alert-light border shadow-sm p-3 mb-4 d-flex align-items-center">
+        <i class="bi bi-shield-check fs-2 text-success me-3"></i>
+        <div>
+            <strong class="d-block text-secondary">Tamper-Evident Document Vault</strong>
+            <small class="text-muted">
+                All uploaded documents are stored outside the public web root with cryptographically computed SHA-256 hashes for integrity verification. Access is strictly controlled through role-based download authorization.
+            </small>
+        </div>
+    </div>
+
+    <!-- Documents Table Container -->
+    <div class="table-container mb-4">
+        <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+            <span class="fw-semibold text-secondary">
+                Total <span class="badge bg-primary rounded-pill" th:text="${documents.totalElements}">0</span> Stored Documents
+            </span>
+            <span class="small text-muted">
+                Page <span th:text="${documents.number + 1}">1</span> of <span th:text="${documents.totalPages == 0 ? 1 : documents.totalPages}">1</span>
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Document Title</th>
+                        <th>Classification</th>
+                        <th>Associated Land</th>
+                        <th>File Size</th>
+                        <th>Uploaded By</th>
+                        <th>Upload Date</th>
+                        <th>SHA-256 Hash</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${documents.empty}">
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                            No documents currently stored in the repository.
+                        </td>
+                    </tr>
+                    <tr th:each="doc : ${documents.content}">
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${doc.documentName}">Title Deed.pdf</div>
+                            <small class="text-muted" th:text="${doc.contentType}">application/pdf</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border" th:text="${doc.documentType.displayName}">Sale Deed</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/land/view/{id}(id=${doc.landRecord.landId})}" class="fw-bold text-primary text-decoration-none">
+                                <span th:text="${doc.landRecord.landId}">LR-2026-00101</span>
+                            </a>
+                        </td>
+                        <td th:text="${doc.formattedFileSize}">1.5 MB</td>
+                        <td class="small" th:text="${doc.uploadedBy != null ? doc.uploadedBy.fullName : 'Officer'}">Officer Name</td>
+                        <td class="small text-muted" th:text="${#temporals.format(doc.uploadedAt, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td>
+                            <code class="small" style="font-size: 0.72rem;"
+                                  th:text="${doc.sha256Hash != null ? #strings.substring(doc.sha256Hash, 0, 16) + '...' : 'N/A'}"
+                                  th:title="${doc.sha256Hash}">hash</code>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a th:href="@{/documents/download/{id}(id=${doc.id})}" class="btn btn-outline-primary" title="Download Document" target="_blank">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <!-- Controlled Delete (Super Admin only) -->
+                                <button type="button" class="btn btn-outline-danger"
+                                        sec:authorize="hasRole('SUPER_ADMIN')"
+                                        th:data-doc-id="${doc.id}"
+                                        th:data-doc-name="${doc.documentName}"
+                                        onclick="openDeleteModal(this.getAttribute('data-doc-id'), this.getAttribute('data-doc-name'))"
+                                        title="Delete Document">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="p-3 bg-white border-top d-flex justify-content-between align-items-center" th:if="${documents.totalPages > 1}">
+            <div class="small text-muted">
+                Showing <span th:text="${documents.number * documents.size + 1}">1</span> to
+                <span th:text="${(documents.number + 1) * documents.size > documents.totalElements ? documents.totalElements : (documents.number + 1) * documents.size}">10</span>
+                of <span th:text="${documents.totalElements}">100</span>
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${documents.first} ? 'disabled' : ''">
+                        <a class="page-link" th:href="@{/documents(page=${documents.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, (documents.totalPages > 0 ? documents.totalPages - 1 : 0))}"
+                        th:classappend="${i == documents.number} ? 'active' : ''">
+                        <a class="page-link" th:href="@{/documents(page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${documents.last} ? 'disabled' : ''">
+                        <a class="page-link" th:href="@{/documents(page=${documents.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Upload Document Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1" sec:authorize="hasAnyRole('SUPER_ADMIN', 'LAND_OFFICER')">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/documents/upload}" method="post" enctype="multipart/form-data">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title"><i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Legal Document</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="modalLandId" class="form-label fw-semibold">Associated Land ID <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="modalLandId" name="landId"
+                                   placeholder="e.g. LR-2026-00101" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modalDocName" class="form-label fw-semibold">Document Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="modalDocName" name="documentName"
+                                   placeholder="e.g. Registered Sale Deed 2026" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modalDocType" class="form-label fw-semibold">Classification Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="modalDocType" name="documentType" required>
+                                <option value="">-- Select Type --</option>
+                                <option th:each="dt : ${documentTypes}" th:value="${dt}" th:text="${dt.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modalFile" class="form-label fw-semibold">Select File (PDF/PNG/JPG) <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="modalFile" name="file"
+                                   accept=".pdf,.png,.jpg,.jpeg" required>
+                            <small class="text-muted">Maximum allowed file size: 10MB</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary fw-semibold">
+                            <i class="bi bi-upload me-1"></i>Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controlled Delete Modal (Super Admin only) -->
+    <div class="modal fade" id="deleteDocModal" tabindex="-1" sec:authorize="hasRole('SUPER_ADMIN')">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="deleteDocForm" method="post">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title"><i class="bi bi-trash-fill me-2"></i>Confirm Document Deletion</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p>Are you sure you want to permanently delete document: <strong id="deleteDocName"></strong>?</p>
+                        <p class="small text-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            This will remove the file from physical storage and log an immutable deletion audit record.
+                        </p>
+                        <div class="mb-3">
+                            <label for="deleteReason" class="form-label fw-semibold">Deletion Justification Reason <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="deleteReason" name="reason" rows="2"
+                                      placeholder="State formal administrative reason for deletion..." required minlength="5"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger fw-semibold">Delete Document</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        function openDeleteModal(docId, docName) {
+            document.getElementById('deleteDocName').textContent = docName;
+            document.getElementById('deleteDocForm').action = '/documents/delete/' + docId;
+            new bootstrap.Modal(document.getElementById('deleteDocModal')).show();
+        }
+    </script>
+</th:block>
+</body>
+</html>

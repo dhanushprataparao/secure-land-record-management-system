@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Ownership Transfers - SLRMS</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-arrow-left-right text-primary me-2"></i>Ownership Transfer Requests</h2>
+            <p class="text-muted small mb-0">Track and review title mutation and ownership transfer applications</p>
+        </div>
+        <div sec:authorize="hasAnyRole('SUPER_ADMIN', 'LAND_OFFICER')">
+            <a th:href="@{/transfers/create}" class="btn btn-primary">
+                <i class="bi bi-plus-circle-fill me-1"></i>New Transfer Request
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="search-bar mb-4">
+        <form th:action="@{/transfers}" method="get" class="row g-3">
+            <div class="col-md-6">
+                <label for="keyword" class="form-label">Search Query</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" id="keyword" name="keyword"
+                           th:value="${keyword}" placeholder="Request No, Land ID, Current Owner, New Owner...">
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="status" class="form-label">Transfer Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${transferStatuses}" th:value="${st}"
+                            th:text="${st.displayName}" th:selected="${st == selectedStatus}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-funnel-fill me-1"></i>Filter
+                </button>
+                <a th:href="@{/transfers}" class="btn btn-outline-secondary" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Transfer Table Container -->
+    <div class="table-container mb-4">
+        <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+            <span class="fw-semibold text-secondary">
+                Found <span class="badge bg-primary rounded-pill" th:text="${transfers.totalElements}">0</span> Transfer Requests
+            </span>
+            <span class="small text-muted">
+                Page <span th:text="${transfers.number + 1}">1</span> of <span th:text="${transfers.totalPages == 0 ? 1 : transfers.totalPages}">1</span>
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Land ID</th>
+                        <th>Current Owner</th>
+                        <th>Proposed New Owner</th>
+                        <th>Submitted By</th>
+                        <th>Request Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${transfers.empty}">
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                            No ownership transfer requests match your filter.
+                        </td>
+                    </tr>
+                    <tr th:each="t : ${transfers.content}">
+                        <td>
+                            <a th:href="@{/transfers/review/{id}(id=${t.id})}" class="fw-bold text-primary text-decoration-none">
+                                <span th:text="${t.requestNumber}">TR-2026-00001</span>
+                            </a>
+                        </td>
+                        <td>
+                            <a th:href="@{/land/view/{id}(id=${t.landRecord.landId})}" class="text-decoration-none fw-semibold">
+                                <span th:text="${t.landRecord.landId}">LR-2026-00101</span>
+                            </a>
+                        </td>
+                        <td class="fw-semibold text-dark" th:text="${t.currentOwner.fullName}">Aarav Patel</td>
+                        <td class="fw-semibold text-primary" th:text="${t.newOwner.fullName}">Ramesh Rao</td>
+                        <td class="small" th:text="${t.requestedBy != null ? t.requestedBy.fullName : 'Officer'}">Officer Name</td>
+                        <td class="small text-muted" th:text="${#temporals.format(t.requestDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td>
+                            <span class="badge badge-status"
+                                  th:classappend="${t.status.name() == 'APPROVED' ? 'badge-approved' : (t.status.name() == 'REJECTED' ? 'badge-rejected' : 'badge-pending')}"
+                                  th:text="${t.status.displayName}">Pending</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/transfers/review/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-clipboard-check me-1"></i>Review
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="p-3 bg-white border-top d-flex justify-content-between align-items-center" th:if="${transfers.totalPages > 1}">
+            <div class="small text-muted">
+                Showing <span th:text="${transfers.number * transfers.size + 1}">1</span> to
+                <span th:text="${(transfers.number + 1) * transfers.size > transfers.totalElements ? transfers.totalElements : (transfers.number + 1) * transfers.size}">10</span>
+                of <span th:text="${transfers.totalElements}">100</span> entries
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${transfers.first} ? 'disabled' : ''">
+                        <a class="page-link" th:href="@{/transfers(status=${selectedStatus}, keyword=${keyword}, page=${transfers.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, (transfers.totalPages > 0 ? transfers.totalPages - 1 : 0))}"
+                        th:classappend="${i == transfers.number} ? 'active' : ''">
+                        <a class="page-link" th:href="@{/transfers(status=${selectedStatus}, keyword=${keyword}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${transfers.last} ? 'disabled' : ''">
+                        <a class="page-link" th:href="@{/transfers(status=${selectedStatus}, keyword=${keyword}, page=${transfers.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

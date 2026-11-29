@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>New Transfer Request - SLRMS</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-arrow-left-right text-primary me-2"></i>Initiate Ownership Transfer</h2>
+            <p class="text-muted small mb-0">Submit a formal request to transfer land ownership title for administrative approval</p>
+        </div>
+        <div>
+            <a th:href="@{/transfers}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>All Requests
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert if land already has pending transfer -->
+    <div class="alert alert-danger p-3 shadow-sm" th:if="${hasPendingTransfer}">
+        <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+        <strong>Action Prohibited:</strong> A transfer request is already pending or under review for this land parcel. You cannot submit multiple concurrent transfers for the same land record.
+    </div>
+
+    <form th:action="@{/transfers/create}" th:object="${transferDTO}" method="post" enctype="multipart/form-data" class="needs-validation">
+
+        <!-- Target Land Parcel & Current Owner Section -->
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2">1</span>
+                    <h5 class="mb-0 fw-semibold text-secondary">Target Land Parcel & Current Owner</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="landId" class="form-label fw-semibold">Target Land ID <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="landId" th:field="*{landId}"
+                               th:classappend="${#fields.hasErrors('landId')} ? 'is-invalid' : ''"
+                               placeholder="e.g. LR-2026-00101" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('landId')}" th:errors="*{landId}"></div>
+                        <small class="text-muted">Enter the unique Land ID to retrieve current ownership details.</small>
+                    </div>
+
+                    <!-- Live Summary if targetLand is pre-loaded -->
+                    <div class="col-md-6" th:if="${targetLand != null}">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <small class="text-muted text-uppercase fw-bold d-block">Current Title Holder</small>
+                            <h5 class="text-primary fw-bold mb-1" th:text="${targetLand.currentOwner.fullName}">Aarav Patel</h5>
+                            <div class="small text-secondary">
+                                Survey: <strong th:text="${targetLand.surveyNumber + '/' + targetLand.subdivisionNumber}">142/2A</strong> |
+                                Area: <strong th:text="${targetLand.totalArea + ' ' + targetLand.areaUnit.displayName}">3.5 Acres</strong>
+                            </div>
+                            <div class="small text-muted" th:text="${targetLand.village + ', ' + targetLand.district}">Narsapur, Medak</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proposed New Owner Information -->
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2">2</span>
+                    <h5 class="mb-0 fw-semibold text-secondary">Proposed New Title Owner Details</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="newOwnerFullName" class="form-label fw-semibold">New Owner Legal Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="newOwnerFullName" th:field="*{newOwnerFullName}"
+                               th:classappend="${#fields.hasErrors('newOwnerFullName')} ? 'is-invalid' : ''"
+                               placeholder="Full name as shown in ID proof" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newOwnerFullName')}" th:errors="*{newOwnerFullName}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="newGuardianName" class="form-label fw-semibold">Parent / Guardian Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="newGuardianName" th:field="*{newGuardianName}"
+                               th:classappend="${#fields.hasErrors('newGuardianName')} ? 'is-invalid' : ''" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newGuardianName')}" th:errors="*{newGuardianName}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="newContactNumber" class="form-label fw-semibold">Contact Phone Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="newContactNumber" th:field="*{newContactNumber}"
+                               th:classappend="${#fields.hasErrors('newContactNumber')} ? 'is-invalid' : ''"
+                               placeholder="e.g. 9876543210" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newContactNumber')}" th:errors="*{newContactNumber}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="newEmail" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="newEmail" th:field="*{newEmail}"
+                               th:classappend="${#fields.hasErrors('newEmail')} ? 'is-invalid' : ''"
+                               placeholder="newowner@example.com">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newEmail')}" th:errors="*{newEmail}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label for="newIdType" class="form-label fw-semibold">ID Type <span class="text-danger">*</span></label>
+                                <select class="form-select" id="newIdType" th:field="*{newIdType}"
+                                        th:classappend="${#fields.hasErrors('newIdType')} ? 'is-invalid' : ''" required>
+                                    <option value="">-- Type --</option>
+                                    <option th:each="t : ${idTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('newIdType')}" th:errors="*{newIdType}"></div>
+                            </div>
+                            <div class="col-6">
+                                <label for="newIdNumber" class="form-label fw-semibold">ID Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="newIdNumber" th:field="*{newIdNumber}"
+                                       th:classappend="${#fields.hasErrors('newIdNumber')} ? 'is-invalid' : ''"
+                                       placeholder="Masked on save" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('newIdNumber')}" th:errors="*{newIdNumber}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="newAddress" class="form-label fw-semibold">Residential Address <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="newAddress" th:field="*{newAddress}" rows="2"
+                                  th:classappend="${#fields.hasErrors('newAddress')} ? 'is-invalid' : ''"
+                                  placeholder="Complete address including door number, street, city and PIN code" required></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newAddress')}" th:errors="*{newAddress}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transfer Reason & Supporting Deed Document -->
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2">3</span>
+                    <h5 class="mb-0 fw-semibold text-secondary">Transfer Reason & Supporting Legal Deed</h5>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="transferReason" class="form-label fw-semibold">Legal Reason / Transaction Type <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="transferReason" th:field="*{transferReason}" rows="3"
+                                  th:classappend="${#fields.hasErrors('transferReason')} ? 'is-invalid' : ''"
+                                  placeholder="e.g. Registered Sale Deed No. 1234/2026 executed at Sub-Registrar Office, Medak..." required></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('transferReason')}" th:errors="*{transferReason}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="transferDeedFile" class="form-label fw-semibold">
+                            Supporting Transfer Deed / Mutation Order (PDF/PNG/JPG) <span class="text-danger">*</span>
+                        </label>
+                        <input type="file" class="form-control" id="transferDeedFile" name="transferDeedFile"
+                               th:classappend="${#fields.hasErrors('transferDeedFile')} ? 'is-invalid' : ''"
+                               accept=".pdf,.png,.jpg,.jpeg" required>
+                        <small class="text-muted">Signed legal deed supporting the transfer of title (max 10MB)</small>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('transferDeedFile')}" th:errors="*{transferDeedFile}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Actions -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+            <a th:href="@{/transfers}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-5 fw-semibold" th:disabled="${hasPendingTransfer}">
+                <i class="bi bi-send-check-fill me-2"></i>Submit Transfer Request
+            </button>
+        </div>
+    </form>
+
+</div>
+</body>
+</html>
